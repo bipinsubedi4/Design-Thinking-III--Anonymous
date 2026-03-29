@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JCU Prototype - Sprint 1 & 3 Compliant</title>
+    <style>
+        /* --- GLOBAL RESET & VARIABLES --- */
+        :root { 
+            --jcu-dark: #1a1a1a; 
+            --jcu-blue: #0056b3; 
+            --bg-light: #f4f4f4; 
+            --bg-gray: #f0f0f0;
+            --danger-red: #dc3545;
+            --success-green: #28a745;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        /* --- VIEW CONTAINERS --- */
+        #login-view {
+            background-color: var(--jcu-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+        }
+
+        #dashboard-view {
+            background-color: var(--bg-light);
+            min-height: 100vh;
+            display: none;
+        }
+
+        #app-view {
+            background-color: var(--bg-gray);
+            min-height: 100vh;
+            padding: 20px;
+            display: none;
+        }
+
+        /* ================= LOGIN STYLES ================= */
+        .login-box { width: 320px; text-align: center; padding: 20px; }
+        .logo { font-size: 40px; font-weight: bold; margin-bottom: 40px; letter-spacing: 2px; }
+        .login-box input {
+            width: 100%; padding: 12px; margin-bottom: 2px;
+            border: 1px solid #444; box-sizing: border-box; font-size: 16px;
+        }
+        .btn-login {
+            width: 100%; padding: 12px; background-color: var(--jcu-blue); color: white;
+            border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 15px;
+        }
+        .btn-login:hover { background-color: #004494; }
+        .footer-links { margin-top: 20px; font-size: 12px; color: #aaa; }
+        .footer-links a { color: #fff; text-decoration: none; }
+
+        /* ================= DASHBOARD STYLES ================= */
+        .jcu-header { background: var(--jcu-dark); color: white; padding: 20px 40px; }
+        .jcu-header h2 { margin-top: 5px; }
+        .nav-tabs { display: flex; gap: 20px; font-size: 14px; margin-top: 15px; overflow-x: auto; }
+        .active-tab { border-bottom: 3px solid var(--jcu-blue); padding-bottom: 5px; white-space: nowrap; }
+
+        .dashboard-container { display: flex; padding: 20px 40px; gap: 20px; }
+        .main-content { flex: 3; }
+        .sidebar { flex: 1; }
+        .item-card { 
+            background: white; border: 1px solid #ddd; padding: 15px; 
+            border-radius: 4px; margin-bottom: 10px; display: flex; 
+            justify-content: space-between; align-items: center;
+        }
+
+        .mod-bar { 
+            background: #eef6ff; border: 1px solid var(--jcu-blue); 
+            padding: 15px; margin-bottom: 20px; border-radius: 4px; 
+            display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+        }
+        .btn { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px;}
+        .btn-blue { background: var(--jcu-blue); color: white; }
+        .btn-blue:hover { background-color: #004494; }
+        .btn-outline { border: 1px solid var(--jcu-blue); color: var(--jcu-blue); background: white; }
+        .btn-danger { border: 1px solid var(--danger-red); color: var(--danger-red); background: white; }
+        .btn-danger:hover { background: var(--danger-red); color: white; }
+
+        /* ================= Q&A APP STYLES ================= */
+        .qa-container { max-width: 1000px; margin: 0 auto; }
+        .top-actions { margin-bottom: 15px; }
+        .app-header { background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .app-header h1 { color: #333; margin-bottom: 10px; font-size: 24px;}
+        
+        .ask-form { background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .ask-form h3 { color: #333; margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px;
+        }
+        .form-group textarea { height: 100px; resize: vertical; }
+        .ask-btn { padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab { padding: 10px 20px; background-color: white; border: 1px solid #ccc; border-radius: 5px; cursor: pointer; flex: 1; text-align: center;}
+        .tab.active { background-color: var(--jcu-blue); color: white; border-color: var(--jcu-blue); }
+
+        .question-card {
+            background-color: white; border-radius: 8px; padding: 20px; margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column;
+        }
+        .question-header { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; flex-wrap: wrap;}
+        .student-name { font-weight: bold; color: #333; }
+        .time { color: #666; font-size: 14px; }
+        .question-text { color: #444; line-height: 1.5; }
+
+        .status-tag { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; font-size: 14px; white-space: nowrap;}
+        .status-submitted { background-color: #e0e0e0; color: #666; border: 1px solid #999; }
+        .status-seeing { background-color: #fff3cd; color: #856404; border: 1px solid #ffc107; }
+        .status-answered { background-color: #d4edda; color: #155724; border: 1px solid #28a745; }
+
+        .lecturer-controls { background-color: white; padding: 20px; border-radius: 8px; margin-top: 30px; border: 1px solid #ccc; }
+        .status-dropdown { padding: 8px; border: 1px solid #ccc; border-radius: 5px; margin-right: 10px; margin-bottom: 10px; width: 100%; max-width: 200px;}
+        .update-btn { padding: 8px 20px; background-color: var(--jcu-blue); color: white; border: none; border-radius: 5px; cursor: pointer;}
+
+        .legend { display: flex; gap: 15px; margin: 20px 0; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 8px; font-size: 14px;}
+
+        /* ================= SPRINT 3 ADDITIONS ================= */
+        
+        /* PB2: Anonymity Toggle */
+        .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; font-size: 14px; color: #555; }
+        .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+        .author-anon { color: var(--danger-red); font-weight: bold; background: #ffebeb; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+
+        /* PB10: Content Moderation Review Tab */
+        .review-section { margin-top: 30px; background: white; padding: 20px; border-radius: 8px; border: 1px solid #ccc; }
+        .error-banner { background: #fff3cd; color: #856404; padding: 12px; border-radius: 5px; margin-bottom: 20px; border-left: 5px solid #ffc107; font-weight: bold; }
+        .review-card { border: 1px solid #ddd; padding: 15px; border-radius: 5px; margin-bottom: 15px; background: #fafafa; }
+        .review-actions { margin-top: 15px; display: flex; gap: 10px; }
+        .btn-approve { background: var(--success-green); color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-approve:hover { opacity: 0.8; }
+        .btn-block { background: var(--danger-red); color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-block:hover { opacity: 0.8; }
+
+        /* PB6: Projector Leaderboard View */
+        #projector-view {
+            background-color: #1a1a1a; /* JCU Dark */
+            min-height: 100vh;
+            color: white;
+            display: none; 
+            padding: 40px;
+            flex-direction: column;
+            align-items: center;
+        }
+        .leaderboard-container { width: 100%; max-width: 900px; text-align: center; margin-top: 20px; }
+        .leaderboard-title { 
+            color: #3b82f6; /* Brighter blue matching your image */
+            text-transform: uppercase; 
+            border-bottom: 3px solid #3b82f6; 
+            display: inline-block; 
+            padding-bottom: 10px; 
+            margin-bottom: 30px; 
+            font-size: 2.5rem; 
+        }
+        .leaderboard-table { width: 100%; border-collapse: collapse; background: #262626; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .leaderboard-table th { background: #333333; padding: 20px; text-align: left; color: #a3a3a3; font-size: 1.2rem; }
+        .leaderboard-table td { padding: 20px; border-bottom: 1px solid #333333; font-size: 1.5rem; text-align: left; }
+        
+        /* Updated Row Colors to match the image exactly */
+        .rank-1 td { color: #facc15; font-weight: bold; } /* Vibrant Gold */
+        .rank-2 td { color: #d1d5db; } /* Silver */
+        .rank-3 td { color: #d97706; } /* Bronze */
+        .rank-4 td, .rank-5 td { color: #ffffff; } /* White for rest */
+
+        /* ================= MOBILE RESPONSIVENESS ================= */
+        @media (max-width: 768px) {
+            .dashboard-container { flex-direction: column; padding: 15px 20px; }
+            .jcu-header { padding: 15px 20px; }
+            .mod-bar { flex-direction: column; align-items: stretch; text-align: center; }
+            .mod-bar strong { margin-bottom: 5px; }
+            .qa-container { padding: 0 10px; }
+            .question-header { flex-direction: column; align-items: flex-start; gap: 5px; }
+            .tabs { flex-direction: column; }
+            .lecturer-controls select { max-width: 100%; }
+            .review-actions { flex-direction: column; }
+            .leaderboard-table th, .leaderboard-table td { padding: 15px 10px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-view">
+        <div class="login-box">
+            <div class="logo">JCU</div>
+            <input type="text" placeholder="User Name e.g. jc123456">
+            <input type="password" placeholder="Password">
+            <button class="btn-login" onclick="navTo('dashboard-view')">LOG IN</button>
+            <div class="footer-links">
+                <a href="#">Forgot Password?</a> | <a href="#">Reset MFA?</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard-view">
+        <div class="jcu-header">
+            <div style="font-size: 14px; color: #ccc;">Subjects > Advanced Software Engineering</div>
+            <h2>Advanced Software Engineering</h2>
+            <div class="nav-tabs">
+                <span class="active-tab">Content</span>
+                <span>Discussions</span>
+                <span>Grade Centre</span>
+            </div>
+        </div>
+
+        <div class="dashboard-container">
+            <div class="main-content">
+                <div class="mod-bar">
+                    <strong>Lecturer Tools:</strong> 
+                    <button class="btn btn-blue" onclick="openPresentationInNewTab()">Start Presentation</button>
+                    <button class="btn btn-blue" onclick="navTo('projector-view')">Launch Leaderboard</button>
+                    <button class="btn btn-outline" onclick="startQuiz()">Start Quiz</button>
+                    <button class="btn btn-danger" onclick="clearBoard()">Clear Board</button>
+                    <button class="btn btn-outline" onclick="navTo('app-view')">Launch Q&A System</button>
+                </div>
+                
+                <div class="item-card">
+                    <div>
+                        <strong>📁 Module 1: Scrum & Agile Basics</strong><br>
+                        <small style="color: #666;">Visible to students</small>
+                    </div>
+                    <button class="btn" style="background: #e0e0e0;">Edit</button>
+                </div>
+
+                <div class="review-section" id="pb10-moderation">
+                    <h3 style="margin-bottom: 15px; color: var(--jcu-blue);">Review Flagged Questions (Private Moderation)</h3>
+                    
+                    <div class="error-banner" id="moderation-banner">
+                        Notice: <span id="flag-count">2</span> submissions have been flagged by the automated filter and hidden from the projector.
+                    </div>
+
+                    <div class="review-card">
+                        <p><strong>Original Author:</strong> <span style="color: var(--jcu-blue);">Sijan</span> <em>(Identity revealed to lecturer)</em></p>
+                        <p style="margin: 8px 0;"><strong>Question:</strong> This assignment is complete bs, how do we do part 3?</p>
+                        <p style="color: var(--danger-red); font-size: 14px; margin-bottom: 10px;"><strong>Flagged Issue:</strong> Inappropriate language detected.</p>
+                        
+                        <div class="review-actions">
+                            <button class="btn-approve" onclick="moderateQuestion(this, 'approve')">Approve (Show on Projector)</button>
+                            <button class="btn-block" onclick="moderateQuestion(this, 'block')">Block (Keep Hidden)</button>
+                        </div>
+                    </div>
+
+                    <div class="review-card">
+                        <p><strong>Original Author:</strong> <span style="color: var(--jcu-blue);">Unknown Student</span></p>
+                        <p style="margin: 8px 0;"><strong>Question:</strong> What is Cloud Computing?</p>
+                        <p style="color: var(--danger-red); font-size: 14px; margin-bottom: 10px;"><strong>Flagged Issue:</strong> Possible spam/repetition detected.</p>
+                        
+                        <div class="review-actions">
+                            <button class="btn-approve" onclick="moderateQuestion(this, 'approve')">Approve (Show on Projector)</button>
+                            <button class="btn-block" onclick="moderateQuestion(this, 'block')">Block (Keep Hidden)</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="sidebar">
+                <div class="item-card" style="display: block;">
+                    <strong style="display: block; margin-bottom: 10px;">Details & Actions</strong>
+                    <p style="margin-bottom: 8px; font-size: 14px;">👤 Class Register</p>
+                    <p style="font-size: 14px;">🎥 Class Collaborate</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-view">
+        <div class="qa-container">
+            
+            <div class="top-actions">
+                <button class="btn btn-outline" onclick="navTo('dashboard-view')">← Back to Dashboard</button>
+            </div>
+
+            <div class="app-header">
+                <h1>Question Status Feedback System</h1>
+                <p style="color: #666; font-size: 14px;">Combined Sprint 1 & 3 Prototypes</p>
+            </div>
+
+            <div class="ask-form">
+                <h3>Ask a Question</h3>
+                <div class="form-group">
+                    <input type="text" id="studentName" placeholder="Your Name" value="Bipin">
+                </div>
+                <div class="form-group">
+                    <textarea id="questionText" placeholder="Type your question here..."></textarea>
+                </div>
+                
+                <div class="checkbox-row">
+                    <input type="checkbox" id="anonymousCheckbox">
+                    <label for="anonymousCheckbox">Post Anonymously (Hide name from public feed)</label>
+                </div>
+
+                <button class="ask-btn" onclick="askQuestion()">Submit Question</button>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item"><span class="status-tag status-submitted">⏳ Submitted</span></div>
+                <div class="legend-item"><span class="status-tag status-seeing">👁️ Seeing</span></div>
+                <div class="legend-item"><span class="status-tag status-answered">✓ Answered</span></div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" onclick="showAllQuestions(event)">All Questions</div>
+                <div class="tab" onclick="showAnsweredQuestions(event)">Answered</div>
+            </div>
+
+            <div id="questionsContainer"></div>
+
+            <div class="lecturer-controls">
+                <h3 style="margin-bottom: 15px;">Lecturer Panel (Demo)</h3>
+                <select id="questionSelect" class="status-dropdown"></select>
+                <select id="statusSelect" class="status-dropdown">
+                    <option value="submitted">Submitted</option>
+                    <option value="seeing">Seeing</option>
+                    <option value="answered">Answered</option>
+                </select>
+                <button class="update-btn" onclick="updateStatus()">Update Status</button>
+                <p style="margin-top: 15px; color: #666; font-size: 12px;">Student view updates every 5 seconds</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="projector-view">
+        <div style="width: 100%; max-width: 900px; margin-bottom: 20px; display: flex; justify-content: flex-start;">
+            <button class="btn" style="background: transparent; color: white; border: 1px solid white;" onclick="navTo('dashboard-view')">← Exit Projector View</button>
+        </div>
+        
+        <div class="leaderboard-container">
+            <h1 class="leaderboard-title">Seminar Leaderboard</h1>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Student</th>
+                        <th>Accuracy</th>
+                        <th>Total Points</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="rank-1">
+                        <td>1</td>
+                        <td>Aaditya Maharjan</td>
+                        <td>98%</td>
+                        <td>1,450</td>
+                    </tr>
+                    <tr class="rank-2">
+                        <td>2</td>
+                        <td>Hemang</td>
+                        <td>92%</td>
+                        <td>1,210</td>
+                    </tr>
+                    <tr class="rank-3">
+                        <td>3</td>
+                        <td>Bipin</td>
+                        <td>89%</td>
+                        <td>1,120</td>
+                    </tr>
+                    <tr class="rank-4">
+                        <td>4</td>
+                        <td>Sijan</td>
+                        <td>85%</td>
+                        <td>950</td>
+                    </tr>
+                    <tr class="rank-5">
+                        <td>5</td>
+                        <td>Swikar</td>
+                        <td>80%</td>
+                        <td>880</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // --- NAVIGATION LOGIC ---
+        function navTo(viewId) {
+            document.getElementById('login-view').style.display = 'none';
+            document.getElementById('dashboard-view').style.display = 'none';
+            document.getElementById('app-view').style.display = 'none';
+            
+            let projector = document.getElementById('projector-view');
+            if(projector) projector.style.display = 'none';
+            
+            let target = document.getElementById(viewId);
+            if(target) {
+                target.style.display = (viewId === 'projector-view') ? 'flex' : 'block';
+            }
+            window.scrollTo(0, 0); 
+        }
+
+        // --- LECTURER TOOLS LOGIC ---
+        function openPresentationInNewTab() {
+            const newWindow = window.open('', '_blank');
+            newWindow.document.write(`
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <title>Presentation: Scrum Basics</title>
+                    <style>
+                        body { margin: 0; height: 100vh; background-color: #1a1a1a; color: white; display: flex; flex-direction: column; justify-content: center; align-items: center; font-family: Arial, sans-serif; text-align: center; padding: 20px;}
+                        h1 { font-size: 8vw; color: #0056b3; margin-bottom: 10px; }
+                        h2 { font-size: 4vw; margin-bottom: 20px;}
+                    </style>
+                </head>
+                <body>
+                    <h1>JCU</h1>
+                    <h2>Now Presenting: Scrum & Agile Basics</h2>
+                </body>
+                </html>
+            `);
+            newWindow.document.close();
+        }
+
+        function startQuiz() {
+            alert('Quiz mode initiated! (This would trigger the quiz interface for students)');
+        }
+
+        function clearBoard() {
+            if(confirm('Are you sure you want to clear all questions from the board?')) {
+                questions = []; 
+                displayQuestions(); 
+            }
+        }
+
+        // --- PB10: CONTENT MODERATION LOGIC ---
+        function moderateQuestion(buttonElement, action) {
+            let card = buttonElement.closest('.review-card');
+            card.remove();
+
+            if (action === 'approve') {
+                alert("Question Approved! It has been moved to the live projector feed.");
+            } else if (action === 'block') {
+                alert("Question Blocked! It will remain hidden from the class.");
+            }
+
+            let remainingCards = document.querySelectorAll('.review-section .review-card').length;
+            let banner = document.getElementById('moderation-banner');
+            let countSpan = document.getElementById('flag-count');
+
+            if (remainingCards > 0) {
+                countSpan.innerText = remainingCards;
+            } else {
+                banner.style.backgroundColor = '#d4edda';
+                banner.style.color = '#155724';
+                banner.style.borderLeftColor = '#28a745';
+                banner.innerText = 'All flagged questions have been reviewed. Queue is empty.';
+            }
+        }
+
+        // --- Q&A APP LOGIC ---
+        let questions = [
+            { id: 1, studentName: "Sarah Chen", time: "10 min ago", text: "Can you explain the difference between supervised and unsupervised learning?", status: "submitted", isAnonymous: false },
+            { id: 2, studentName: "James Wilson", time: "25 min ago", text: "Should we submit one group report or individual reports?", status: "seeing", isAnonymous: false },
+            { id: 3, studentName: "Anonymous", time: "1 hour ago", text: "Could you explain the difference between Agile and Scrum again?", status: "answered", isAnonymous: true }
+        ];
+
+        function displayQuestions() {
+            let container = document.getElementById('questionsContainer');
+            let select = document.getElementById('questionSelect');
+            container.innerHTML = '';
+            select.innerHTML = '';
+
+            if(questions.length === 0) {
+                container.innerHTML = '<p style="color: #666; text-align: center; padding: 20px;">No questions on the board.</p>';
+                return;
+            }
+
+            for(let i = 0; i < questions.length; i++) {
+                let q = questions[i];
+                let option = document.createElement('option');
+                option.value = 'q' + q.id;
+                option.text = (q.isAnonymous ? "Anonymous User" : q.studentName) + "'s question";
+                select.appendChild(option);
+
+                let statusClass = 'status-' + q.status;
+                let statusIcon = q.status === 'submitted' ? '⏳' : (q.status === 'seeing' ? '👁️' : '✓');
+                let statusText = q.status === 'submitted' ? 'Submitted' : (q.status === 'seeing' ? 'Seeing' : 'Answered');
+
+                // Apply special styling if anonymous
+                let nameDisplay = q.isAnonymous 
+                    ? `<span class="author-anon">Anonymous</span>` 
+                    : `<span class="student-name">${q.studentName}</span>`;
+
+                let card = `
+                    <div class="question-card" id="q${q.id}">
+                        <div class="question-header">
+                            ${nameDisplay}
+                            <span class="time">${q.time}</span>
+                            <span class="status-tag ${statusClass}">${statusIcon} ${statusText}</span>
+                        </div>
+                        <div class="question-text">${q.text}</div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            }
+        }
+
+        function askQuestion() {
+            let studentName = document.getElementById('studentName').value;
+            let questionText = document.getElementById('questionText').value;
+            let isAnon = document.getElementById('anonymousCheckbox').checked;
+            
+            if(questionText.trim() === '') {
+                alert('Please type a question');
+                return;
+            }
+
+            let newQuestion = {
+                id: Date.now(), 
+                studentName: isAnon ? "Anonymous" : (studentName || "Student"),
+                time: "Just now",
+                text: questionText,
+                status: "submitted",
+                isAnonymous: isAnon
+            };
+
+            questions.unshift(newQuestion); // Adds new question to top of the array
+            document.getElementById('questionText').value = '';
+            document.getElementById('anonymousCheckbox').checked = false;
+            displayQuestions();
+        }
+
+        function updateStatus() {
+            let questionId = document.getElementById('questionSelect').value;
+            let newStatus = document.getElementById('statusSelect').value;
+            if(!questionId || questions.length === 0) return;
+
+            let idNum = parseInt(questionId.substring(1));
+            
+            for(let i = 0; i < questions.length; i++) {
+                if(questions[i].id === idNum) {
+                    questions[i].status = newStatus;
+                    if(newStatus === 'seeing') questions[i].time = "Just now";
+                    else if(newStatus === 'answered') questions[i].time = "Just answered";
+                    break;
+                }
+            }
+            displayQuestions();
+        }
+
+        function showAllQuestions(event) {
+            displayQuestions();
+            updateTabs(event);
+        }
+
+        function showAnsweredQuestions(event) {
+            let container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            
+            let answeredQuestions = questions.filter(q => q.status === 'answered');
+
+            if(answeredQuestions.length === 0) {
+                container.innerHTML = '<p style="color: #666; text-align: center; padding: 20px;">No answered questions yet.</p>';
+            } else {
+                for(let i = 0; i < answeredQuestions.length; i++) {
+                    let q = answeredQuestions[i];
+                    let nameDisplay = q.isAnonymous 
+                        ? `<span class="author-anon">Anonymous</span>` 
+                        : `<span class="student-name">${q.studentName}</span>`;
+
+                    let card = `
+                        <div class="question-card">
+                            <div class="question-header">
+                                ${nameDisplay}
+                                <span class="time">${q.time}</span>
+                                <span class="status-tag status-answered">✓ Answered</span>
+                            </div>
+                            <div class="question-text">${q.text}</div>
+                        </div>
+                    `;
+                    container.innerHTML += card;
+                }
+            }
+            updateTabs(event);
+        }
+
+        function updateTabs(event) {
+            let tabs = document.querySelectorAll('.tab');
+            for(let i = 0; i < tabs.length; i++) { tabs[i].classList.remove('active'); }
+            if(event) event.target.classList.add('active');
+        }
+
+        // Initialize Q&A display on load
+        displayQuestions();
+    </script>
+</body>
+</html>
