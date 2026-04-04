@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JCU Prototype - Sprint 1 & 3 Compliant</title>
+    <title>JCU Prototype - Sprint 1, 2 & 3 Compliant</title>
     <style>
         /* --- GLOBAL RESET & VARIABLES --- */
         :root { 
@@ -86,6 +86,8 @@
         .btn-outline { border: 1px solid var(--jcu-blue); color: var(--jcu-blue); background: white; }
         .btn-danger { border: 1px solid var(--danger-red); color: var(--danger-red); background: white; }
         .btn-danger:hover { background: var(--danger-red); color: white; }
+        .btn-success { background: var(--success-green); color: white; border: 1px solid var(--success-green); width: 100%; margin-top: 10px;}
+        .btn-success:hover { opacity: 0.8; }
 
         /* ================= Q&A APP STYLES ================= */
         .qa-container { max-width: 1000px; margin: 0 auto; }
@@ -113,12 +115,19 @@
         .question-header { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; flex-wrap: wrap;}
         .student-name { font-weight: bold; color: #333; }
         .time { color: #666; font-size: 14px; }
-        .question-text { color: #444; line-height: 1.5; }
+        .question-text { color: #444; line-height: 1.5; margin-bottom: 15px; }
 
         .status-tag { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; font-size: 14px; white-space: nowrap;}
         .status-submitted { background-color: #e0e0e0; color: #666; border: 1px solid #999; }
         .status-seeing { background-color: #fff3cd; color: #856404; border: 1px solid #ffc107; }
         .status-answered { background-color: #d4edda; color: #155724; border: 1px solid #28a745; }
+
+        /* --- SPRINT 3: PB4 UPVOTE STYLES --- */
+        .vote-section { display: flex; align-items: center; gap: 10px; margin-top: auto; border-top: 1px solid #eee; padding-top: 10px;}
+        .btn-upvote { background: #f0f0f0; border: 1px solid #ccc; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 14px; color: #333; font-weight: bold; transition: all 0.2s;}
+        .btn-upvote:hover { background: #e0e0e0; }
+        .btn-upvote.voted { background: var(--jcu-blue); color: white; border-color: var(--jcu-blue); }
+        .vote-count { font-size: 14px; color: #666; font-weight: bold; }
 
         .lecturer-controls { background-color: white; padding: 20px; border-radius: 8px; margin-top: 30px; border: 1px solid #ccc; }
         .status-dropdown { padding: 8px; border: 1px solid #ccc; border-radius: 5px; margin-right: 10px; margin-bottom: 10px; width: 100%; max-width: 200px;}
@@ -127,7 +136,7 @@
         .legend { display: flex; gap: 15px; margin: 20px 0; flex-wrap: wrap; }
         .legend-item { display: flex; align-items: center; gap: 8px; font-size: 14px;}
 
-        /* ================= SPRINT 3 ADDITIONS ================= */
+        /* ================= SPRINT 2 ADDITIONS ================= */
         
         /* PB2: Anonymity Toggle */
         .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; font-size: 14px; color: #555; }
@@ -270,6 +279,10 @@
                     <strong style="display: block; margin-bottom: 10px;">Details & Actions</strong>
                     <p style="margin-bottom: 8px; font-size: 14px;">👤 Class Register</p>
                     <p style="font-size: 14px;">🎥 Class Collaborate</p>
+                    
+                    <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ccc;">
+                    <strong style="display: block; margin-bottom: 10px; font-size: 14px;">Session Analytics</strong>
+                    <button class="btn btn-success" onclick="exportCSV()">⬇ Export Data (CSV)</button>
                 </div>
             </div>
         </div>
@@ -284,7 +297,7 @@
 
             <div class="app-header">
                 <h1>Question Status Feedback System</h1>
-                <p style="color: #666; font-size: 14px;">Combined Sprint 1 & 3 Prototypes</p>
+                <p style="color: #666; font-size: 14px;">Combined Sprint 1, 2 & 3 Prototypes</p>
             </div>
 
             <div class="ask-form">
@@ -310,9 +323,10 @@
                 <div class="legend-item"><span class="status-tag status-answered">✓ Answered</span></div>
             </div>
 
-            <div class="tabs">
-                <div class="tab active" onclick="showAllQuestions(event)">All Questions</div>
-                <div class="tab" onclick="showAnsweredQuestions(event)">Answered</div>
+            <div class="tabs" id="feed-tabs">
+                <div class="tab active" onclick="switchTab(event, 'all')">All Questions</div>
+                <div class="tab" onclick="switchTab(event, 'popular')">Most Votes 🔥</div>
+                <div class="tab" onclick="switchTab(event, 'answered')">Answered</div>
             </div>
 
             <div id="questionsContainer"></div>
@@ -430,7 +444,7 @@
         function clearBoard() {
             if(confirm('Are you sure you want to clear all questions from the board?')) {
                 questions = []; 
-                displayQuestions(); 
+                renderFeed(); 
             }
         }
 
@@ -459,39 +473,102 @@
             }
         }
 
-        // --- Q&A APP LOGIC ---
+        // --- SPRINT 3: PB9 CSV EXPORT LOGIC ---
+        function exportCSV() {
+            if (questions.length === 0) {
+                alert("No data to export!");
+                return;
+            }
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "ID,Student Name,Question,Status,Votes,Anonymous\n"; // Header row
+
+            questions.forEach(function(rowArray) {
+                // Replace internal quotes so it doesn't break the CSV format
+                let text = rowArray.text.replace(/"/g, '""');
+                let row = `${rowArray.id},"${rowArray.studentName}","${text}",${rowArray.status},${rowArray.votes},${rowArray.isAnonymous}`;
+                csvContent += row + "\r\n";
+            });
+
+            var encodedUri = encodeURI(csvContent);
+            var link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "JCU_session_analytics.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // --- Q&A APP & SPRINT 3 UPVOTING LOGIC ---
+        let currentTab = 'all';
+
+        // Sprint 3: Added 'votes' and 'hasVoted' properties to objects
         let questions = [
-            { id: 1, studentName: "Sarah Chen", time: "10 min ago", text: "Can you explain the difference between supervised and unsupervised learning?", status: "submitted", isAnonymous: false },
-            { id: 2, studentName: "James Wilson", time: "25 min ago", text: "Should we submit one group report or individual reports?", status: "seeing", isAnonymous: false },
-            { id: 3, studentName: "Anonymous", time: "1 hour ago", text: "Could you explain the difference between Agile and Scrum again?", status: "answered", isAnonymous: true }
+            { id: 1, studentName: "Sarah Chen", time: "10 min ago", text: "Can you explain the difference between supervised and unsupervised learning?", status: "submitted", isAnonymous: false, votes: 12, hasVoted: false },
+            { id: 2, studentName: "James Wilson", time: "25 min ago", text: "Should we submit one group report or individual reports?", status: "seeing", isAnonymous: false, votes: 3, hasVoted: false },
+            { id: 3, studentName: "Anonymous", time: "1 hour ago", text: "Could you explain the difference between Agile and Scrum again?", status: "answered", isAnonymous: true, votes: 25, hasVoted: false }
         ];
 
-        function displayQuestions() {
+        function switchTab(event, tabType) {
+            let tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            if(event) event.target.classList.add('active');
+            currentTab = tabType;
+            renderFeed();
+        }
+
+        function toggleVote(id) {
+            let q = questions.find(q => q.id === id);
+            if (q) {
+                if (q.hasVoted) {
+                    q.votes--;
+                    q.hasVoted = false;
+                } else {
+                    q.votes++;
+                    q.hasVoted = true;
+                }
+                renderFeed(); // Instantly refresh UI to show new vote count
+            }
+        }
+
+        function renderFeed() {
             let container = document.getElementById('questionsContainer');
             let select = document.getElementById('questionSelect');
             container.innerHTML = '';
             select.innerHTML = '';
 
-            if(questions.length === 0) {
-                container.innerHTML = '<p style="color: #666; text-align: center; padding: 20px;">No questions on the board.</p>';
+            let displayArray = [...questions];
+
+            // Sprint 3: Sort logic based on active tab
+            if (currentTab === 'popular') {
+                displayArray.sort((a, b) => b.votes - a.votes);
+            } else if (currentTab === 'answered') {
+                displayArray = displayArray.filter(q => q.status === 'answered');
+            }
+
+            if(displayArray.length === 0) {
+                container.innerHTML = '<p style="color: #666; text-align: center; padding: 20px;">No questions to display.</p>';
                 return;
             }
 
-            for(let i = 0; i < questions.length; i++) {
-                let q = questions[i];
+            displayArray.forEach(q => {
+                // Populate Lecturer Dropdown
                 let option = document.createElement('option');
                 option.value = 'q' + q.id;
                 option.text = (q.isAnonymous ? "Anonymous User" : q.studentName) + "'s question";
                 select.appendChild(option);
 
+                // Build Status and Labels
                 let statusClass = 'status-' + q.status;
                 let statusIcon = q.status === 'submitted' ? '⏳' : (q.status === 'seeing' ? '👁️' : '✓');
                 let statusText = q.status === 'submitted' ? 'Submitted' : (q.status === 'seeing' ? 'Seeing' : 'Answered');
 
-                // Apply special styling if anonymous
                 let nameDisplay = q.isAnonymous 
                     ? `<span class="author-anon">Anonymous</span>` 
                     : `<span class="student-name">${q.studentName}</span>`;
+
+                // Sprint 3: Upvote Button Classes
+                let voteBtnClass = q.hasVoted ? 'btn-upvote voted' : 'btn-upvote';
+                let voteText = q.hasVoted ? '✓ Upvoted' : '👍 Upvote';
 
                 let card = `
                     <div class="question-card" id="q${q.id}">
@@ -501,10 +578,15 @@
                             <span class="status-tag ${statusClass}">${statusIcon} ${statusText}</span>
                         </div>
                         <div class="question-text">${q.text}</div>
+                        
+                        <div class="vote-section">
+                            <button class="${voteBtnClass}" onclick="toggleVote(${q.id})">${voteText}</button>
+                            <span class="vote-count">${q.votes} Votes</span>
+                        </div>
                     </div>
                 `;
                 container.innerHTML += card;
-            }
+            });
         }
 
         function askQuestion() {
@@ -523,13 +605,15 @@
                 time: "Just now",
                 text: questionText,
                 status: "submitted",
-                isAnonymous: isAnon
+                isAnonymous: isAnon,
+                votes: 0,         // Sprint 3 addition
+                hasVoted: false   // Sprint 3 addition
             };
 
             questions.unshift(newQuestion); // Adds new question to top of the array
             document.getElementById('questionText').value = '';
             document.getElementById('anonymousCheckbox').checked = false;
-            displayQuestions();
+            renderFeed();
         }
 
         function updateStatus() {
@@ -547,53 +631,11 @@
                     break;
                 }
             }
-            displayQuestions();
-        }
-
-        function showAllQuestions(event) {
-            displayQuestions();
-            updateTabs(event);
-        }
-
-        function showAnsweredQuestions(event) {
-            let container = document.getElementById('questionsContainer');
-            container.innerHTML = '';
-            
-            let answeredQuestions = questions.filter(q => q.status === 'answered');
-
-            if(answeredQuestions.length === 0) {
-                container.innerHTML = '<p style="color: #666; text-align: center; padding: 20px;">No answered questions yet.</p>';
-            } else {
-                for(let i = 0; i < answeredQuestions.length; i++) {
-                    let q = answeredQuestions[i];
-                    let nameDisplay = q.isAnonymous 
-                        ? `<span class="author-anon">Anonymous</span>` 
-                        : `<span class="student-name">${q.studentName}</span>`;
-
-                    let card = `
-                        <div class="question-card">
-                            <div class="question-header">
-                                ${nameDisplay}
-                                <span class="time">${q.time}</span>
-                                <span class="status-tag status-answered">✓ Answered</span>
-                            </div>
-                            <div class="question-text">${q.text}</div>
-                        </div>
-                    `;
-                    container.innerHTML += card;
-                }
-            }
-            updateTabs(event);
-        }
-
-        function updateTabs(event) {
-            let tabs = document.querySelectorAll('.tab');
-            for(let i = 0; i < tabs.length; i++) { tabs[i].classList.remove('active'); }
-            if(event) event.target.classList.add('active');
+            renderFeed();
         }
 
         // Initialize Q&A display on load
-        displayQuestions();
+        renderFeed();
     </script>
 </body>
 </html>
