@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JCU Prototype - Sprint 1, 2 & 3 Compliant</title>
+    <title>JCU Prototype - Sprint 1, 2, 3 & 4 Compliant</title>
     <style>
         /* --- GLOBAL RESET & VARIABLES --- */
         :root { 
@@ -43,6 +43,7 @@
             min-height: 100vh;
             padding: 20px;
             display: none;
+            position: relative; /* Added for Quiz Overlay */
         }
 
         /* ================= LOGIN STYLES ================= */
@@ -121,6 +122,8 @@
         .status-submitted { background-color: #e0e0e0; color: #666; border: 1px solid #999; }
         .status-seeing { background-color: #fff3cd; color: #856404; border: 1px solid #ffc107; }
         .status-answered { background-color: #d4edda; color: #155724; border: 1px solid #28a745; }
+        /* SPRINT 4: Merged Tag */
+        .status-merged { background-color: #eef6ff; color: var(--jcu-blue); border: 1px solid var(--jcu-blue); font-weight: bold;}
 
         /* --- SPRINT 3: PB4 UPVOTE STYLES --- */
         .vote-section { display: flex; align-items: center; gap: 10px; margin-top: auto; border-top: 1px solid #eee; padding-top: 10px;}
@@ -143,9 +146,10 @@
         .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
         .author-anon { color: var(--danger-red); font-weight: bold; background: #ffebeb; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
 
-        /* PB10: Content Moderation Review Tab */
+        /* PB10 & PB3 Review Sections */
         .review-section { margin-top: 30px; background: white; padding: 20px; border-radius: 8px; border: 1px solid #ccc; }
         .error-banner { background: #fff3cd; color: #856404; padding: 12px; border-radius: 5px; margin-bottom: 20px; border-left: 5px solid #ffc107; font-weight: bold; }
+        .info-banner { background: #eef6ff; color: var(--jcu-blue); padding: 12px; border-radius: 5px; margin-bottom: 20px; border-left: 5px solid var(--jcu-blue); font-weight: bold; }
         .review-card { border: 1px solid #ddd; padding: 15px; border-radius: 5px; margin-bottom: 15px; background: #fafafa; }
         .review-actions { margin-top: 15px; display: flex; gap: 10px; }
         .btn-approve { background: var(--success-green); color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; }
@@ -164,24 +168,29 @@
             align-items: center;
         }
         .leaderboard-container { width: 100%; max-width: 900px; text-align: center; margin-top: 20px; }
-        .leaderboard-title { 
-            color: #3b82f6; /* Brighter blue matching your image */
-            text-transform: uppercase; 
-            border-bottom: 3px solid #3b82f6; 
-            display: inline-block; 
-            padding-bottom: 10px; 
-            margin-bottom: 30px; 
-            font-size: 2.5rem; 
-        }
+        .leaderboard-title { color: #3b82f6; text-transform: uppercase; border-bottom: 3px solid #3b82f6; display: inline-block; padding-bottom: 10px; margin-bottom: 30px; font-size: 2.5rem; }
         .leaderboard-table { width: 100%; border-collapse: collapse; background: #262626; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
         .leaderboard-table th { background: #333333; padding: 20px; text-align: left; color: #a3a3a3; font-size: 1.2rem; }
         .leaderboard-table td { padding: 20px; border-bottom: 1px solid #333333; font-size: 1.5rem; text-align: left; }
+        .rank-1 td { color: #facc15; font-weight: bold; } 
+        .rank-2 td { color: #d1d5db; } 
+        .rank-3 td { color: #d97706; } 
+        .rank-4 td, .rank-5 td { color: #ffffff; } 
+
+        /* ================= SPRINT 4 ADDITIONS ================= */
         
-        /* Updated Row Colors to match the image exactly */
-        .rank-1 td { color: #facc15; font-weight: bold; } /* Vibrant Gold */
-        .rank-2 td { color: #d1d5db; } /* Silver */
-        .rank-3 td { color: #d97706; } /* Bronze */
-        .rank-4 td, .rank-5 td { color: #ffffff; } /* White for rest */
+        /* PB3: AI Duplicate Suggestion Box */
+        #suggestionBox { background: #eef6ff; border: 1px solid var(--jcu-blue); border-radius: 5px; padding: 15px; margin-bottom: 15px; display: none; }
+        .suggestion-title { font-weight: bold; color: var(--jcu-blue); margin-bottom: 10px; font-size: 14px; display: flex; align-items: center; gap: 5px;}
+        .suggestion-item { background: white; padding: 10px; border-radius: 4px; border: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center; font-size: 14px; margin-top: 8px;}
+        
+        /* PB7: Quiz Overlay Styles */
+        #quiz-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; justify-content: center; align-items: flex-start; padding-top: 10vh; z-index: 1000; }
+        .quiz-card { background: white; padding: 30px; border-radius: 8px; width: 90%; max-width: 500px; text-align: center; border-top: 6px solid var(--jcu-blue); box-shadow: 0 10px 25px rgba(0,0,0,0.5);}
+        .quiz-title { color: var(--jcu-blue); margin-bottom: 20px; font-size: 22px; }
+        .quiz-option { display: block; width: 100%; padding: 15px; margin: 10px 0; background: #f8f9fa; border: 2px solid #ddd; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.2s; text-align: left;}
+        .quiz-option:hover { background: #eef6ff; border-color: var(--jcu-blue); }
+        .quiz-timer { color: var(--danger-red); font-weight: bold; margin-bottom: 15px; font-size: 18px; }
 
         /* ================= MOBILE RESPONSIVENESS ================= */
         @media (max-width: 768px) {
@@ -195,6 +204,7 @@
             .lecturer-controls select { max-width: 100%; }
             .review-actions { flex-direction: column; }
             .leaderboard-table th, .leaderboard-table td { padding: 15px 10px; font-size: 1rem; }
+            .suggestion-item { flex-direction: column; align-items: flex-start; gap: 10px;}
         }
     </style>
 </head>
@@ -229,8 +239,8 @@
                     <strong>Lecturer Tools:</strong> 
                     <button class="btn btn-blue" onclick="openPresentationInNewTab()">Start Presentation</button>
                     <button class="btn btn-blue" onclick="navTo('projector-view')">Launch Leaderboard</button>
-                    <button class="btn btn-outline" onclick="startQuiz()">Start Quiz</button>
-                    <button class="btn btn-danger" onclick="clearBoard()">Clear Board</button>
+                    <button class="btn btn-danger" onclick="triggerQuiz()">Push Live Quiz</button>
+                    <button class="btn btn-outline" onclick="clearBoard()">Clear Board</button>
                     <button class="btn btn-outline" onclick="navTo('app-view')">Launch Q&A System</button>
                 </div>
                 
@@ -240,6 +250,26 @@
                         <small style="color: #666;">Visible to students</small>
                     </div>
                     <button class="btn" style="background: #e0e0e0;">Edit</button>
+                </div>
+
+                <div class="review-section" id="pb3-duplicates">
+                    <h3 style="margin-bottom: 15px; color: var(--jcu-blue);">AI Duplicate Management</h3>
+                    
+                    <div class="info-banner" id="duplicate-banner">
+                        🤖 AI Notice: 1 set of highly similar questions detected in the live feed.
+                    </div>
+
+                    <div class="review-card">
+                        <p style="margin-bottom: 10px;"><strong>Primary Question:</strong> "Could you explain the difference between Agile and Scrum again?" <em>(25 Votes)</em></p>
+                        <p style="padding-left: 15px; border-left: 3px solid var(--danger-red); margin-bottom: 15px; color: #555;">
+                            <strong>Detected Duplicate:</strong> "What is the difference between Scrum and Agile?" <em>(3 Votes)</em>
+                        </p>
+                        
+                        <div class="review-actions">
+                            <button class="btn-approve" onclick="mergeQuestions(this, 3, 4)">Merge into Primary (Combine Votes)</button>
+                            <button class="btn-outline" style="border: 1px solid #ccc; background: transparent; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;" onclick="dismissMerge(this)">Keep Separate</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="review-section" id="pb10-moderation">
@@ -289,6 +319,19 @@
     </div>
 
     <div id="app-view">
+        
+        <div id="quiz-overlay">
+            <div class="quiz-card">
+                <div class="quiz-timer" id="quizTimer">⏱️ 15s remaining</div>
+                <h2 class="quiz-title">Live Pop Quiz</h2>
+                <p style="font-size: 18px; margin-bottom: 20px;">What is the primary artifact created during Sprint Planning in Scrum?</p>
+                <button class="quiz-option" onclick="submitQuizAnswer(this)">A) The Product Backlog</button>
+                <button class="quiz-option" onclick="submitQuizAnswer(this)">B) The Sprint Retrospective Report</button>
+                <button class="quiz-option" onclick="submitQuizAnswer(this)">C) The Sprint Backlog</button>
+                <button class="quiz-option" onclick="submitQuizAnswer(this)">D) The Burndown Chart</button>
+            </div>
+        </div>
+
         <div class="qa-container">
             
             <div class="top-actions">
@@ -297,7 +340,7 @@
 
             <div class="app-header">
                 <h1>Question Status Feedback System</h1>
-                <p style="color: #666; font-size: 14px;">Combined Sprint 1, 2 & 3 Prototypes</p>
+                <p style="color: #666; font-size: 14px;">Combined Sprint 1, 2, 3 & 4 Prototypes</p>
             </div>
 
             <div class="ask-form">
@@ -306,7 +349,13 @@
                     <input type="text" id="studentName" placeholder="Your Name" value="Bipin">
                 </div>
                 <div class="form-group">
-                    <textarea id="questionText" placeholder="Type your question here..."></textarea>
+                    <textarea id="questionText" placeholder="Type your question here..." oninput="checkForDuplicates()"></textarea>
+                </div>
+                
+                <div id="suggestionBox">
+                    <div class="suggestion-title">🤖 AI Assistant: Similar questions already exist!</div>
+                    <p style="font-size: 12px; color: #555; margin-bottom: 10px;">Consider upvoting instead of asking a duplicate to save time.</p>
+                    <div id="suggestionList"></div>
                 </div>
                 
                 <div class="checkbox-row">
@@ -321,6 +370,7 @@
                 <div class="legend-item"><span class="status-tag status-submitted">⏳ Submitted</span></div>
                 <div class="legend-item"><span class="status-tag status-seeing">👁️ Seeing</span></div>
                 <div class="legend-item"><span class="status-tag status-answered">✓ Answered</span></div>
+                <div class="legend-item"><span class="status-tag status-merged">🔗 Grouped</span></div>
             </div>
 
             <div class="tabs" id="feed-tabs">
@@ -437,15 +487,80 @@
             newWindow.document.close();
         }
 
-        function startQuiz() {
-            alert('Quiz mode initiated! (This would trigger the quiz interface for students)');
-        }
-
         function clearBoard() {
             if(confirm('Are you sure you want to clear all questions from the board?')) {
                 questions = []; 
                 renderFeed(); 
             }
+        }
+
+        // --- SPRINT 4: PB3 LECTURER MERGE LOGIC ---
+        function mergeQuestions(btn, primaryId, duplicateId) {
+            let primary = questions.find(q => q.id === primaryId);
+            let duplicateIndex = questions.findIndex(q => q.id === duplicateId);
+            
+            if (primary && duplicateIndex !== -1) {
+                let duplicate = questions[duplicateIndex];
+                
+                // Combine votes and set merged flag count
+                primary.votes += duplicate.votes;
+                primary.mergedCount = (primary.mergedCount || 0) + 1;
+                
+                // Remove the duplicate from the live feed array
+                questions.splice(duplicateIndex, 1);
+                
+                // Remove UI card from dashboard
+                btn.closest('.review-card').remove();
+                document.getElementById('duplicate-banner').innerText = "All duplicates merged successfully.";
+                document.getElementById('duplicate-banner').style.backgroundColor = '#d4edda';
+                document.getElementById('duplicate-banner').style.color = '#155724';
+                document.getElementById('duplicate-banner').style.borderLeftColor = '#28a745';
+                
+                alert("Questions successfully grouped! Votes combined.");
+                renderFeed(); 
+            }
+        }
+
+        function dismissMerge(btn) {
+            btn.closest('.review-card').remove();
+            document.getElementById('duplicate-banner').innerText = "Duplicate review ignored.";
+        }
+
+        // --- SPRINT 4: PB7 QUIZ PUSH LOGIC ---
+        let quizInterval;
+        function triggerQuiz() {
+            alert("Quiz successfully pushed to all student devices!");
+            navTo('app-view'); // Switch to app view to demonstrate the pushed quiz
+            
+            let overlay = document.getElementById('quiz-overlay');
+            overlay.style.display = 'flex';
+            
+            let timeLeft = 15;
+            document.getElementById('quizTimer').innerText = `⏱️ ${timeLeft}s remaining`;
+            
+            quizInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('quizTimer').innerText = `⏱️ ${timeLeft}s remaining`;
+                if (timeLeft <= 0) {
+                    clearInterval(quizInterval);
+                    closeQuiz("Time's up! Generating leaderboard points...");
+                }
+            }, 1000);
+        }
+
+        function submitQuizAnswer(btn) {
+            clearInterval(quizInterval);
+            btn.style.backgroundColor = 'var(--success-green)';
+            btn.style.color = "white";
+            setTimeout(() => { closeQuiz("Answer submitted! +150 Speed Points added to leaderboard."); }, 800);
+        }
+
+        function closeQuiz(msg) {
+            alert(msg);
+            document.getElementById('quiz-overlay').style.display = 'none';
+            // Reset option styles for next time
+            let options = document.querySelectorAll('.quiz-option');
+            options.forEach(o => { o.style.backgroundColor = ''; o.style.color = ''; });
         }
 
         // --- PB10: CONTENT MODERATION LOGIC ---
@@ -459,7 +574,7 @@
                 alert("Question Blocked! It will remain hidden from the class.");
             }
 
-            let remainingCards = document.querySelectorAll('.review-section .review-card').length;
+            let remainingCards = document.querySelectorAll('#pb10-moderation .review-card').length;
             let banner = document.getElementById('moderation-banner');
             let countSpan = document.getElementById('flag-count');
 
@@ -483,7 +598,6 @@
             csvContent += "ID,Student Name,Question,Status,Votes,Anonymous\n"; // Header row
 
             questions.forEach(function(rowArray) {
-                // Replace internal quotes so it doesn't break the CSV format
                 let text = rowArray.text.replace(/"/g, '""');
                 let row = `${rowArray.id},"${rowArray.studentName}","${text}",${rowArray.status},${rowArray.votes},${rowArray.isAnonymous}`;
                 csvContent += row + "\r\n";
@@ -498,15 +612,62 @@
             document.body.removeChild(link);
         }
 
-        // --- Q&A APP & SPRINT 3 UPVOTING LOGIC ---
+        // --- Q&A APP & LOGIC ---
         let currentTab = 'all';
 
-        // Sprint 3: Added 'votes' and 'hasVoted' properties to objects
+        // Added mergedCount prop, and added ID 4 for the manual merge demonstration
         let questions = [
-            { id: 1, studentName: "Sarah Chen", time: "10 min ago", text: "Can you explain the difference between supervised and unsupervised learning?", status: "submitted", isAnonymous: false, votes: 12, hasVoted: false },
-            { id: 2, studentName: "James Wilson", time: "25 min ago", text: "Should we submit one group report or individual reports?", status: "seeing", isAnonymous: false, votes: 3, hasVoted: false },
-            { id: 3, studentName: "Anonymous", time: "1 hour ago", text: "Could you explain the difference between Agile and Scrum again?", status: "answered", isAnonymous: true, votes: 25, hasVoted: false }
+            { id: 1, studentName: "Sarah Chen", time: "10 min ago", text: "Can you explain the difference between supervised and unsupervised learning?", status: "submitted", isAnonymous: false, votes: 12, hasVoted: false, mergedCount: 0 },
+            { id: 2, studentName: "James Wilson", time: "25 min ago", text: "Should we submit one group report or individual reports?", status: "seeing", isAnonymous: false, votes: 3, hasVoted: false, mergedCount: 0 },
+            { id: 3, studentName: "Anonymous", time: "1 hour ago", text: "Could you explain the difference between Agile and Scrum again?", status: "answered", isAnonymous: true, votes: 25, hasVoted: false, mergedCount: 0 },
+            { id: 4, studentName: "Bipin", time: "Just now", text: "What is the difference between Scrum and Agile?", status: "submitted", isAnonymous: false, votes: 3, hasVoted: false, mergedCount: 0 }
         ];
+
+        // --- SPRINT 4: PB3 DUPLICATE DETECTION LOGIC ---
+        function checkForDuplicates() {
+            let input = document.getElementById('questionText').value.toLowerCase();
+            let box = document.getElementById('suggestionBox');
+            let list = document.getElementById('suggestionList');
+            
+            // Only scan if they've typed at least a few characters
+            if (input.length < 5) { box.style.display = 'none'; return; }
+
+            // Simulate AI matching algorithm (checking keywords for the prototype)
+            let matches = questions.filter(q => {
+                let text = q.text.toLowerCase();
+                if (input.includes("agile") && text.includes("agile")) return true;
+                if (input.includes("scrum") && text.includes("scrum")) return true;
+                if (input.includes("report") && text.includes("report")) return true;
+                if (input.includes("learning") && text.includes("learning")) return true;
+                return false;
+            });
+
+            if (matches.length > 0) {
+                list.innerHTML = '';
+                matches.forEach(m => {
+                    list.innerHTML += `
+                        <div class="suggestion-item">
+                            <span>"${m.text.substring(0, 45)}..."</span>
+                            <button class="btn-upvote" onclick="handleDuplicateUpvote(${m.id})">👍 Upvote Instead</button>
+                        </div>
+                    `;
+                });
+                box.style.display = 'block';
+            } else {
+                box.style.display = 'none';
+            }
+        }
+
+        function handleDuplicateUpvote(id) {
+            let q = questions.find(q => q.id === id);
+            if(q && !q.hasVoted) {
+                toggleVote(id); // Cast the vote
+            }
+            // Clear the form
+            document.getElementById('questionText').value = '';
+            document.getElementById('suggestionBox').style.display = 'none';
+            alert("Thanks! You upvoted the existing question instead of creating a duplicate.");
+        }
 
         function switchTab(event, tabType) {
             let tabs = document.querySelectorAll('.tab');
@@ -526,7 +687,7 @@
                     q.votes++;
                     q.hasVoted = true;
                 }
-                renderFeed(); // Instantly refresh UI to show new vote count
+                renderFeed(); 
             }
         }
 
@@ -538,7 +699,6 @@
 
             let displayArray = [...questions];
 
-            // Sprint 3: Sort logic based on active tab
             if (currentTab === 'popular') {
                 displayArray.sort((a, b) => b.votes - a.votes);
             } else if (currentTab === 'answered') {
@@ -551,22 +711,22 @@
             }
 
             displayArray.forEach(q => {
-                // Populate Lecturer Dropdown
                 let option = document.createElement('option');
                 option.value = 'q' + q.id;
                 option.text = (q.isAnonymous ? "Anonymous User" : q.studentName) + "'s question";
                 select.appendChild(option);
 
-                // Build Status and Labels
                 let statusClass = 'status-' + q.status;
                 let statusIcon = q.status === 'submitted' ? '⏳' : (q.status === 'seeing' ? '👁️' : '✓');
                 let statusText = q.status === 'submitted' ? 'Submitted' : (q.status === 'seeing' ? 'Seeing' : 'Answered');
+
+                // SPRINT 4: Show group badge if merged
+                let mergeBadge = q.mergedCount > 0 ? `<span class="status-tag status-merged">🔗 Grouped (+${q.mergedCount})</span>` : '';
 
                 let nameDisplay = q.isAnonymous 
                     ? `<span class="author-anon">Anonymous</span>` 
                     : `<span class="student-name">${q.studentName}</span>`;
 
-                // Sprint 3: Upvote Button Classes
                 let voteBtnClass = q.hasVoted ? 'btn-upvote voted' : 'btn-upvote';
                 let voteText = q.hasVoted ? '✓ Upvoted' : '👍 Upvote';
 
@@ -576,6 +736,7 @@
                             ${nameDisplay}
                             <span class="time">${q.time}</span>
                             <span class="status-tag ${statusClass}">${statusIcon} ${statusText}</span>
+                            ${mergeBadge}
                         </div>
                         <div class="question-text">${q.text}</div>
                         
@@ -606,13 +767,15 @@
                 text: questionText,
                 status: "submitted",
                 isAnonymous: isAnon,
-                votes: 0,         // Sprint 3 addition
-                hasVoted: false   // Sprint 3 addition
+                votes: 0,         
+                hasVoted: false,
+                mergedCount: 0 // Initialize for new questions
             };
 
-            questions.unshift(newQuestion); // Adds new question to top of the array
+            questions.unshift(newQuestion); 
             document.getElementById('questionText').value = '';
             document.getElementById('anonymousCheckbox').checked = false;
+            document.getElementById('suggestionBox').style.display = 'none'; // Hide duplicate box
             renderFeed();
         }
 
@@ -634,7 +797,7 @@
             renderFeed();
         }
 
-        // Initialize Q&A display on load
+        // Initialize display on load
         renderFeed();
     </script>
 </body>
