@@ -29,7 +29,7 @@ Because this is a purely frontend, client-side prototype, no server installation
 1. Clone this repository to your local machine:
    `git clone https://github.com/bipinsubedi4/Design-Thinking-III--Anonymous.git`
 2. Navigate to the `src/` folder.
-3. Double-click the `Final_Sprint_Prototype.html` file to open it in any modern web browser (Chrome, Firefox, Safari).
+3. Double-click the `ClassWebApp.html` file to open it in any modern web browser (Chrome, Firefox, Safari).
 
 ## 📄 Documentation
 All Agile artefacts, including our **Master Product Backlog, Sprint Retrospectives, Role Logs, and Evolving Definitions of Done**, can be found in the comprehensive project report located in the `docs/` folder.
